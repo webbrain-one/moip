@@ -153,8 +153,12 @@ class MoipResource implements JsonSerializable
 
         $httpResponse = $httpConnection->execute($path, HTTPRequest::GET);
 
-        if ($httpResponse->getStatusCode() != 200 && $httpResponse->getStatusCode() != 201) {
-            throw new \Exception($httpResponse->getStatusMessage(), $httpResponse->getStatusCode());
+        $statusCode = $httpResponse->getStatusCode();
+        if (is_null($statusCode)) {
+            $statusCode = 200;
+        }
+        if ($statusCode != 200 && $statusCode != 201) {
+            throw new \Exception($httpResponse->getStatusMessage(), $statusCode);
         }
 
         $responseContent = json_decode($httpResponse->getContent(), false);
@@ -197,14 +201,18 @@ class MoipResource implements JsonSerializable
 
         $response = new MoipResponse($this, $httpResponse);
 
-        if ($httpResponse->getStatusCode() != 200 && $httpResponse->getStatusCode() != 201) {
-            $error = $response->byCode($httpResponse->getStatusCode());
+        $statusCode = $httpResponse->getStatusCode();
+        if (is_null($statusCode)) {
+            $statusCode = 200;
+        }
+        if ($statusCode != 200 && $statusCode != 201) {
+            $error = $response->byCode($statusCode);
 
             if (!empty($error->all())) {
-                throw new \Exception($error->last(), $httpResponse->getStatusCode());
+                throw new \Exception($error->last(), $statusCode);
             }
 
-            throw new \Exception('[Moip] ' . $httpResponse->getStatusMessage(), $httpResponse->getStatusCode());
+            throw new \Exception('[Moip] ' . $httpResponse->getStatusMessage(), $statusCode);
 
         }
 
